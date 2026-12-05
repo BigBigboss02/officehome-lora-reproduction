@@ -1,0 +1,137 @@
+{
+  "seed": 42,
+  "completed_runs": 8,
+  "accuracy_unit": "fraction",
+  "fold_results": [
+    {
+      "method": "without_smoothing",
+      "target": 0,
+      "domain": "Art",
+      "accuracy": 0.884140061791967,
+      "cross_entropy": 0.39841702890445224,
+      "num_examples": 1942,
+      "partial_evaluation": false,
+      "best_step": 5000,
+      "source_updates": 5001,
+      "best_source_validation_accuracy": 0.9283203066176876,
+      "checkpoint": "without_smoothing/B/seed_42/TE0/best.pth",
+      "checkpoint_sha256": "b0dc47119ebe40b82808bd1db812ecc2e5dfdb8ab47017f5d28951d31b2fd19a",
+      "learned_state_sha256": "14233b1e3fb4ec0b91cd4a7b763fa357952ceb6b3743caf065233b9a22629e83"
+    },
+    {
+      "method": "without_smoothing",
+      "target": 1,
+      "domain": "Clipart",
+      "accuracy": 0.8402061855670103,
+      "cross_entropy": 0.6742152222789577,
+      "num_examples": 3492,
+      "partial_evaluation": false,
+      "best_step": 3400,
+      "source_updates": 5001,
+      "best_source_validation_accuracy": 0.9475009684084603,
+      "checkpoint": "without_smoothing/B/seed_42/TE1/best.pth",
+      "checkpoint_sha256": "1a3c3d9fb58ae0e09303c0ace5b213cb8a9dddcf107eceaaa331bf95460b9162",
+      "learned_state_sha256": "a422a59f874844980635123dae9682f3278c94ee1ccbf7fda8cc23eb60642df3"
+    },
+    {
+      "method": "without_smoothing",
+      "target": 2,
+      "domain": "Product",
+      "accuracy": 0.9586148648648649,
+      "cross_entropy": 0.1487424052781887,
+      "num_examples": 3552,
+      "partial_evaluation": false,
+      "best_step": 3200,
+      "source_updates": 5001,
+      "best_source_validation_accuracy": 0.9062650445016963,
+      "checkpoint": "without_smoothing/B/seed_42/TE2/best.pth",
+      "checkpoint_sha256": "0cc7f8c3b888ab467eac13cdebcdab0ba39716cc5b9055c9b38f84145f0340f7",
+      "learned_state_sha256": "c39f18615e2a70e72dfc551d85aa99123db91ecac2310de4e8e3ab6f2d716367"
+    },
+    {
+      "method": "without_smoothing",
+      "target": 3,
+      "domain": "Real_World",
+      "accuracy": 0.9386115892139989,
+      "cross_entropy": 0.21274285498051143,
+      "num_examples": 3486,
+      "partial_evaluation": false,
+      "best_step": 5001,
+      "source_updates": 5001,
+      "best_source_validation_accuracy": 0.915379459702383,
+      "checkpoint": "without_smoothing/B/seed_42/TE3/best.pth",
+      "checkpoint_sha256": "9fd70fef14c2bd8999b0176ac235bfebd5fede0d449fef4e041bc9905083ce1c",
+      "learned_state_sha256": "5a972ad3566714d9c911074e91b77dd5be9f637d09e88bec4af58e908ea1ff5f"
+    },
+    {
+      "method": "with_smoothing",
+      "target": 0,
+      "domain": "Art",
+      "accuracy": 0.872811534500515,
+      "cross_entropy": 0.7015098111145773,
+      "num_examples": 1942,
+      "partial_evaluation": false,
+      "best_step": 5001,
+      "source_updates": 5001,
+      "best_source_validation_accuracy": 0.9222472639449634,
+      "checkpoint": "with_smoothing/B/seed_42/TE0/best.pth",
+      "checkpoint_sha256": "e0f6f689e2ece46cfea586e9321f23e24c085fbcf5a0c92b5a3eef66ba9a03f9",
+      "learned_state_sha256": "9688649287f806befc0ecadd8a848cf3f44fe67743b3ed4e15373d88351f8080"
+    },
+    {
+      "method": "with_smoothing",
+      "target": 1,
+      "domain": "Clipart",
+      "accuracy": 0.8256013745704467,
+      "cross_entropy": 0.867409665150331,
+      "num_examples": 3492,
+      "partial_evaluation": false,
+      "best_step": 5000,
+      "source_updates": 5001,
+      "best_source_validation_accuracy": 0.9353462262574461,
+      "checkpoint": "with_smoothing/B/seed_42/TE1/best.pth",
+      "checkpoint_sha256": "37add4ea53af33760e28f7f0b3aaf64c488bb20d525b46debf9e11f10ee7e1f1",
+      "learned_state_sha256": "eb17128a8b99ba12fffd2f32c95b003a01ab9609e1ed739ffec2028a760434a8"
+    },
+    {
+      "method": "with_smoothing",
+      "target": 2,
+      "domain": "Product",
+      "accuracy": 0.9476351351351351,
+      "cross_entropy": 0.39013661994590415,
+      "num_examples": 3552,
+      "partial_evaluation": false,
+      "best_step": 4600,
+      "source_updates": 5001,
+      "best_source_validation_accuracy": 0.9035115198524953,
+      "checkpoint": "with_smoothing/B/seed_42/TE2/best.pth",
+      "checkpoint_sha256": "63356c8cc2f3caef0c209d572f177899c8e2da40ca7aa22f79a13fc274e6beae",
+      "learned_state_sha256": "b3c4577550a7b4531b9e537302474c535ae301e7fa92a6a4050559eb0e560dff"
+    },
+    {
+      "method": "with_smoothing",
+      "target": 3,
+      "domain": "Real_World",
+      "accuracy": 0.9343086632243259,
+      "cross_entropy": 0.45369058194272627,
+      "num_examples": 3486,
+      "partial_evaluation": false,
+      "best_step": 5000,
+      "source_updates": 5001,
+      "best_source_validation_accuracy": 0.9052711238185267,
+      "checkpoint": "with_smoothing/B/seed_42/TE3/best.pth",
+      "checkpoint_sha256": "3f8fc1d31b82e172ba6e28aa31e75d3e99a52e9376bd66a259d7b2bbe7371319",
+      "learned_state_sha256": "17382e1433bb126af0aab7d17d99d22e52d88216dccc92d61b8c8bd4ba2263a2"
+    }
+  ],
+  "domain_means": {
+    "without_smoothing": {
+      "accuracy": 0.9053931753594603,
+      "cross_entropy": 0.3585293778605275
+    },
+    "with_smoothing": {
+      "accuracy": 0.8950891768576057,
+      "cross_entropy": 0.6031866695383847
+    }
+  }
+}

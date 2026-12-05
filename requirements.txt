@@ -1,0 +1,8 @@
+# Tested with Python 3.11 and the existing Windows / RTX 5080 environment.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.7.1
+torchvision==0.22.1
+timm==0.8.19.dev0
+numpy==1.24.2
+Pillow==9.5.0
+tqdm==4.65.0
