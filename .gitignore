@@ -1,8 +1,0 @@
-__pycache__/
-.venv/
-/runs/
-/evaluation/
-/datasets/*
-!/datasets/.gitkeep
-/base_models/*
-!/base_models/.gitkeep

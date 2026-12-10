@@ -33,16 +33,16 @@ import torch
 from torch.nn import functional as F
 from tqdm.auto import tqdm
 
-from data import DOMAIN_NAMES
-import experiment as original
-from experiment import (
+from . import experiment as original
+from .data import DOMAIN_NAMES
+from .experiment import (
     CHECKPOINT_VERSION, CHECKPOINT_FREQ, TRAIN_STEPS, _data, _model, checkpoint_architecture,
     environment_metadata, evaluate_model, load_checkpoint, restore_rng, rng_state,
     save_checkpoint, save_json, seed_everything, synchronize,
 )
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_ROOT = PROJECT_ROOT / "runs" / "seed42" / "single_lora_frozen"
 PAIR_KIND = "officehome_setup_b_meta_pair"
 META_CLASSES = {
@@ -173,7 +173,7 @@ def train_domain_metaclass(settings: dict, run_dir: Path, target: int, resume_ch
     seed_everything(settings["seed"])
     data = _data(settings, target)
     split_metadata = data.split_metadata()
-    from run_officehome_frozen_head_submission import ARCHIVE_SPLITS, read_json
+    from .run_officehome_frozen_head_submission import ARCHIVE_SPLITS, read_json
 
     if split_metadata != read_json(ARCHIVE_SPLITS / f"TE{target}.json"):
         raise ValueError("OfficeHome split differs from the paper's recorded fold")
@@ -428,7 +428,7 @@ def build_parser():
 
 
 def resolve_pair_settings(args, parser):
-    from run_officehome_frozen_head_submission import FROZEN_HEAD_SHA256, protected_path
+    from .run_officehome_frozen_head_submission import FROZEN_HEAD_SHA256, protected_path
 
     if getattr(args, "resume", None) is not None:
         root = args.resume.expanduser().resolve(strict=True)
@@ -571,11 +571,11 @@ def main(argv=None):
         save_json(root / "meta_classes.json", {"meta_classes": settings["meta_classes"],
                    "class_to_idx": settings["class_to_idx"], "meta_class_ids": settings["meta_class_ids"],
                    "meta_smoothing": settings["meta_smoothing"], "control_meta_smoothing": 0.0,
-                   "taxonomy": "Custom four-group functional taxonomy documented at the start of experiment_metaclass.py"})
+                   "taxonomy": "Custom four-group functional taxonomy documented in support/experiment_metaclass.py"})
     try:
         run_pair(settings, root)
     except KeyboardInterrupt:
-        print(f'\nTraining interrupted. Resume with:\npython experiment_metaclass.py compare --resume "{root}"', flush=True)
+        print(f'\nTraining interrupted. Resume with:\npython -m support.experiment_metaclass compare --resume "{root}"', flush=True)
         raise SystemExit(130)
 
 

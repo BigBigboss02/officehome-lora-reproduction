@@ -12,12 +12,12 @@ import time
 import torch
 from tqdm.auto import tqdm
 
-from experiment import (
+from .experiment import (
     _data, environment_metadata, evaluate_model, restore_rng, rng_state,
     save_checkpoint, save_json, seed_everything, synchronize,
 )
-from experiment_metaclass import build_meta_class_ids
-from support.officehome_submission_models import (
+from .experiment_metaclass import build_meta_class_ids
+from .officehome_submission_models import (
     HIERARCHY_METHODS, build_model, classifier_state_sha256, head_sha256,
     make_optimizer, update,
     verify_frozen_classifier,

@@ -11,10 +11,10 @@ import shutil
 import sys
 from datetime import datetime, timezone
 
-from support.officehome_submission_reports import COSINE_RANK8_ARMS, DOMAINS
+from .officehome_submission_reports import COSINE_RANK8_ARMS, DOMAINS
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "runs" / "cosine_top2"
 RECORDED = ROOT / "results" / "cosine_top2"
 DEFAULT_FULL = ROOT / "datasets" / "OfficeHomeDataset_10072016"
@@ -25,10 +25,10 @@ ARCHIVE_SPLITS = RECORDED / "provenance" / "splits"
 DOMAIN_COUNTS = (2427, 4365, 4439, 4357)
 PROMPT = "a photo of a {}."
 SOURCES = (
-    "run_officehome_frozen_head_submission.py", "support/officehome_submission_models.py",
+    "train.py", "support/run_officehome_frozen_head_submission.py", "support/officehome_submission_models.py",
     "support/officehome_submission_training.py", "support/officehome_submission_reports.py",
-    "data.py", "model.py", "model_clip_head.py",
-    "experiment.py", "experiment_metaclass.py",
+    "support/data.py", "support/model.py", "support/model_clip_head.py",
+    "support/experiment.py", "support/experiment_metaclass.py",
     "requirements.txt", "support/__init__.py",
 )
 REPORT_CORRECTION = (
@@ -116,7 +116,7 @@ def fold_directory(directory, budget, method, target):
 
 
 def settings_for(args, backbone, source_hashes, splits, head_hash):
-    from experiment_metaclass import META_CLASSES
+    from .experiment_metaclass import META_CLASSES
 
     common = {
         "dataset": "OfficeHome", "base_model_dir": str(backbone),
@@ -145,7 +145,7 @@ def method_settings(base, method, smoke=False):
 
 
 def verify_splits(args):
-    from data import OfficeHomeData
+    from .data import OfficeHomeData
 
     splits, identifiers = [], []
     for target, name in enumerate(DOMAINS):
@@ -167,7 +167,7 @@ def prepare_head(path, backbone, class_names):
     """Install the exact saved fixed OpenCLIP tensors shared by the original folds."""
     import torch
 
-    from support.officehome_submission_models import classifier_state_sha256
+    from .officehome_submission_models import classifier_state_sha256
 
     source = path if path.is_file() else RECORDED / "frozen_head.pth"
     saved = torch.load(source, map_location="cpu", weights_only=True)
@@ -185,8 +185,8 @@ def prepare_head(path, backbone, class_names):
 def prepare_submission(args, directory, targets):
     import torch
 
-    from experiment import environment_metadata, save_json
-    from model import resolve_base_checkpoint
+    from .experiment import environment_metadata, save_json
+    from .model import resolve_base_checkpoint
 
     if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA is unavailable. Select --device cpu to run on CPU.")
@@ -242,7 +242,7 @@ def prepare_submission(args, directory, targets):
         environment.update(gpu_memory_bytes=properties.total_memory,
                            gpu_compute_capability=[properties.major, properties.minor])
     stamp = datetime.now(timezone.utc)
-    command = "& " + " ".join("'" + str(arg).replace("'", "''") + "'" for arg in [sys.executable, *sys.argv])
+    command = "& " + " ".join("'" + arg.replace("'", "''") + "'" for arg in [sys.executable, *sys.orig_argv[1:]])
     save_json(directory / "provenance" / "invocations" / f"{stamp:%Y%m%dT%H%M%S%fZ}.json", {
         "utc": stamp.isoformat(), "command_powershell": command, "working_directory": str(Path.cwd()),
         "environment": environment, "command": args.command, "resume": args.resume,
@@ -256,9 +256,9 @@ def planned_jobs(targets):
 
 
 def run_queue(directory, resolved, head, targets, *, smoke):
-    from experiment import save_json
-    from support.officehome_submission_reports import write_cosine_ablation_bundle
-    from support.officehome_submission_training import SmokeInterruption, run_fold, validate_fold
+    from .experiment import save_json
+    from .officehome_submission_reports import write_cosine_ablation_bundle
+    from .officehome_submission_training import SmokeInterruption, run_fold, validate_fold
 
     reports = {}
     jobs = planned_jobs(targets)

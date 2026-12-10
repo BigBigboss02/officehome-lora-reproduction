@@ -1,21 +1,22 @@
 """Evaluate selected cosine top-2 checkpoints on their held-out OfficeHome folds."""
 
+from functools import partial
 from pathlib import Path
 
 import torch
 
-from experiment import _data, evaluate_model
-from model import resolve_base_checkpoint
-from run_officehome_frozen_head_submission import (
+from .experiment import _data, evaluate_model
+from .model import resolve_base_checkpoint
+from .officehome_submission_models import build_model, head_sha256
+from .officehome_submission_reports import COSINE_RANK8_ARMS
+from .officehome_submission_training import _fold_identity, _verify_identity
+from .run_officehome_frozen_head_submission import (
     BACKBONE_SHA256, file_sha256, fold_directory, prepare_head, read_json,
 )
-from support.officehome_submission_models import build_model, head_sha256
-from support.officehome_submission_reports import COSINE_RANK8_ARMS
-from support.officehome_submission_training import _fold_identity, _verify_identity
 
 
 def evaluate_frozen(results_dir, data_dir, base_model_dir, device, targets=(0, 1, 2, 3),
-                    num_workers=0, max_eval_batches=None):
+                    num_workers=0, max_eval_batches=None, *, preview=None):
     """Use local resources and verify the original split, backbone, readout and adapter identities."""
     directory = Path(results_dir)
     backbone = resolve_base_checkpoint(base_model_dir)
@@ -55,6 +56,7 @@ def evaluate_frozen(results_dir, data_dir, base_model_dir, device, targets=(0, 1
                 model.to(device), data.test, device, len(data.class_names),
                 batch_size=settings["eval_batch_size"], num_workers=num_workers,
                 max_batches=max_eval_batches, progress_desc=f"{method} {identity['domain']}",
+                preview=partial(preview, method, identity["domain"], data.class_names) if preview is not None else None,
             )
             rows.append({"method": method, "target": target, "domain": identity["domain"],
                          **{key: metrics[key] for key in ("accuracy", "cross_entropy", "num_examples",

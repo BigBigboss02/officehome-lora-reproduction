@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from functools import partial
 import json
 from pathlib import Path
 import platform
@@ -17,8 +18,8 @@ from torch.nn import functional as F
 from torch.utils.data import DataLoader
 from tqdm.auto import tqdm
 
-from data import DOMAIN_NAMES, OfficeHomeData
-from model import CONFIGURATIONS, create_model
+from .data import DOMAIN_NAMES, OfficeHomeData
+from .model import CONFIGURATIONS, create_model
 
 
 CHECKPOINT_VERSION = 1
@@ -104,8 +105,13 @@ def evaluate_model(
     max_batches: int | None = None,
     routing: bool = False,
     progress_desc: str | None = None,
+    *,
+    preview=None,
 ) -> dict:
-    """Evaluate in class order; confusion rows are true and columns predicted."""
+    """Evaluate in class order with true labels on confusion matrix rows.
+
+    An optional preview receives the first batch's images, labels, and predictions.
+    """
     was_training = model.training
     model.eval()
     model.reset_routing_stats(enabled=routing)
@@ -122,6 +128,7 @@ def evaluate_model(
     for index, (images, labels) in enumerate(batches):
         if max_batches is not None and index >= max_batches:
             break
+        sample = (images, labels) if preview is not None and index == 0 else None
         images = images.to(device, non_blocking=True)
         labels = labels.to(device, non_blocking=True)
         logits = model(images)
@@ -130,6 +137,8 @@ def evaluate_model(
         bins = labels * num_classes + predicted
         confusion += torch.bincount(bins.cpu(), minlength=num_classes**2).reshape(num_classes, num_classes)
         count += labels.numel()
+        if sample is not None:
+            preview(*sample, predicted)
     if count == 0:
         raise ValueError("Cannot evaluate an empty dataset.")
     result = {
@@ -155,9 +164,9 @@ def _data(settings: dict, target: int) -> OfficeHomeData:
 
 
 def _model(settings: dict, num_classes: int, architecture: dict | None = None):
-    from model_clip_head import FrozenCLIPHead
-    from run_officehome_frozen_head_submission import BACKBONE_SHA256, RECORDED, file_sha256, prepare_head
-    from support.officehome_submission_models import head_sha256
+    from .model_clip_head import FrozenCLIPHead
+    from .officehome_submission_models import head_sha256
+    from .run_officehome_frozen_head_submission import BACKBONE_SHA256, RECORDED, file_sha256, prepare_head
 
     model = create_model(
         configuration=settings["configuration"], base_model_dir=settings["base_model_dir"],
@@ -230,7 +239,7 @@ def summarize(reports: list[dict], settings: dict) -> dict:
 
 
 def evaluate_checkpoint(args: argparse.Namespace, *, expected_settings: dict | None = None,
-                        expected_target: int | None = None) -> dict:
+                        expected_target: int | None = None, preview=None) -> dict:
     checkpoint_path = args.checkpoint.expanduser().resolve(strict=True)
     saved = load_checkpoint(checkpoint_path)
     if expected_settings is not None and saved["settings"] != expected_settings:
@@ -251,11 +260,13 @@ def evaluate_checkpoint(args: argparse.Namespace, *, expected_settings: dict | N
     model = _model(settings, len(data.class_names), architecture=checkpoint_architecture(saved)).to(args.device)
     model.load_learned_state_dict(saved["learned_state"])
     model.eval()
+    domain = data.domain_names[saved["target"]]
     report = evaluate_model(
         model, data.test, torch.device(args.device), len(data.class_names),
         batch_size=args.eval_batch_size, num_workers=args.num_workers,
         max_batches=args.max_eval_batches, routing=True,
-        progress_desc=f"Test {settings['configuration']} TE{saved['target']} {data.domain_names[saved['target']]}",
+        progress_desc=f"Test {settings['configuration']} TE{saved['target']} {domain}",
+        preview=partial(preview, domain, data.class_names) if preview is not None else None,
     )
     report.update({
         "checkpoint": str(checkpoint_path), "configuration": settings["configuration"],
@@ -263,7 +274,7 @@ def evaluate_checkpoint(args: argparse.Namespace, *, expected_settings: dict | N
         "architecture": model.architecture,
         "seed": settings["seed"],
         "trainable_parameters": sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad),
-        "target": saved["target"], "domain": data.domain_names[saved["target"]],
+        "target": saved["target"], "domain": domain,
         "class_names": list(data.class_names), "split": "test",
         "checkpoint_updates": saved["updates_completed"],
         "debug": settings["debug"], "short_run": settings["steps"] < TRAIN_STEPS,

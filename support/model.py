@@ -13,7 +13,7 @@ from torch.nn import functional as F
 from timm.models.vision_transformer import checkpoint_filter_fn
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = "vit_base_patch16_clip_224.laion2b"
 CONFIGURATIONS = {
     "B": {"name": "Single rank-8 LoRA baseline", "ranks": [8], "top_k": None},

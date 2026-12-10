@@ -1,7 +1,7 @@
-# Tested with Python 3.11 and the existing Windows / RTX 5080 environment.
+# Tested with Python 3.11 on Windows and an NVIDIA RTX 5080.
 --extra-index-url https://download.pytorch.org/whl/cu128
-torch==2.7.1
-torchvision==0.22.1
+torch==2.7.1+cu128
+torchvision==0.22.1+cu128
 timm==0.8.19.dev0
 numpy==1.24.2
 Pillow==9.5.0

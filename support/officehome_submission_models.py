@@ -6,10 +6,10 @@ import hashlib
 import torch
 from torch.nn import functional as F
 
-from experiment_metaclass import meta_class_cross_entropy
-from model import create_model
-from model_clip_head import FrozenCLIPHead
-from support.officehome_submission_reports import COSINE_RANK8_ARMS
+from .experiment_metaclass import meta_class_cross_entropy
+from .model import create_model
+from .model_clip_head import FrozenCLIPHead
+from .officehome_submission_reports import COSINE_RANK8_ARMS
 
 HIERARCHY_METHODS = {method for method, (_, smoothing) in COSINE_RANK8_ARMS.items() if smoothing}
 

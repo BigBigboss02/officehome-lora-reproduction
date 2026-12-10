@@ -31,14 +31,14 @@ def main():
     target = 0 if args.quick and args.fold is None else args.fold
     assets = ["--base-model-dir", str(args.base_model_dir.resolve()), "--device", args.device]
     if single in selected:
-        from experiment_metaclass import main as train_single
+        from support.experiment_metaclass import main as train_single
 
         fold = [] if target is None else ["--test-envs", str(target)]
         quick = ["--debug", "--batch-size", "2", "--eval-batch-size", "2"] if args.quick else []
         train_single(["compare", "--data-dir", str(args.data_dir.resolve()), "--output-dir", str(single),
                       *assets, *fold, *quick])
     if cosine in selected:
-        from run_officehome_frozen_head_submission import main as train_cosine
+        from support.run_officehome_frozen_head_submission import main as train_cosine
 
         train_cosine(["smoke" if args.quick else "run", "--test-env", "all" if target is None else str(target),
                       "--full-data-dir", str(args.data_dir.resolve()),
