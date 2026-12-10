@@ -144,6 +144,19 @@ def method_settings(base, method, smoke=False):
     return settings
 
 
+def verify_split(split, target, *, allow_subset=False):
+    """Check the paper split, allowing smaller smoke datasets with the same class order."""
+    archive = ARCHIVE_SPLITS / f"TE{target}.json"
+    recorded = read_json(archive)
+    counts = tuple(len(row["in_indices"]) + len(row["out_indices"]) for row in split["domains"].values())
+    if split == recorded and counts == DOMAIN_COUNTS and len(split["class_names"]) == 65:
+        return archive
+    if (allow_subset and recorded is not None and split["class_names"] == recorded["class_names"]
+            and counts != DOMAIN_COUNTS and all(count <= full for count, full in zip(counts, DOMAIN_COUNTS))):
+        return None
+    raise ValueError(f"Current OfficeHome dataset does not match the archived split for {DOMAINS[target]}: {archive}")
+
+
 def verify_splits(args):
     from .data import OfficeHomeData
 
@@ -151,15 +164,10 @@ def verify_splits(args):
     for target, name in enumerate(DOMAINS):
         data = OfficeHomeData(args.full_data_dir, target, trial_seed=0, holdout_fraction=0.2)
         split = data.split_metadata()
-        archive = ARCHIVE_SPLITS / f"TE{target}.json"
-        if split != read_json(archive):
-            raise ValueError(f"Current OfficeHome dataset does not match the archived split for {name}: {archive}")
-        counts = tuple(len(row["in_indices"]) + len(row["out_indices"]) for row in split["domains"].values())
-        if counts != DOMAIN_COUNTS or len(split["class_names"]) != 65:
-            raise ValueError("Unexpected full OfficeHome dataset size or class mapping")
+        archive = verify_split(split, target, allow_subset=args.command == "smoke")
         splits.append(split)
         identifiers.append({"target": target, "domain": name, "sha256": json_sha256(split),
-                            "reference": str(archive.relative_to(ROOT))})
+                            "reference": str(archive.relative_to(ROOT)) if archive else None})
     return splits, identifiers
 
 

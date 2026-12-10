@@ -5,6 +5,7 @@
 - **CLIP ViT-B/16.** The experiments use a frozen CLIP vision backbone based on the architecture by Radford et al. (ICML 2021), with LAION-2B weights trained using OpenCLIP. The model card lists an MIT license. [Original CLIP paper](https://proceedings.mlr.press/v139/radford21a.html) · [LAION OpenCLIP model card](https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K)
 - **Office-Home.** Training and testing use the dataset introduced by Venkateswara et al. (CVPR 2017), curated by Jose Eusebio. The project page provides the dataset download, citation, and fair-use notice. [Office-Home project page](https://www.hemanthdv.org/officeHomeDataset.html)
 - **DomainBed.** The split-seed and dataset conventions in `support/data.py` are adapted from DomainBed. [DomainBed repository](https://github.com/facebookresearch/DomainBed)
+- **Lee et al. (WACV 2025).** Their *Mixture-of-Adapters* paper inspired the method used in these experiments. The experiments in this demonstrative repository are fully based on my own implementation. I used the authors’ code majorly during the early exploration stage of the project.  [Lee et al. paper](https://arxiv.org/abs/2310.11031)
 
 <details>
 <summary>DomainBed MIT license notice</summary>
@@ -23,7 +24,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Experiment method
 
-This repository reproduces *Revisiting Mixture-of-LoRA Adapters for Domain Generalization: Top-2 Routing and Hierarchical Supervision* by Zhuangfei Gao and Michael Atteh. The method was inspired by Lee et al.'s *Domain Generalization Using Large Pretrained Models With Mixture-of-Adapters* (WACV 2025). The experiments compare a single rank-8 LoRA adapter with a cosine top-2 mixture of four rank-8 LoRA experts, each trained with ordinary or hierarchical cross-entropy (CE). [Lee et al. paper](https://arxiv.org/abs/2310.11031)
+This repository revised *Revisiting Mixture-of-LoRA Adapters for Domain Generalization: Top-2 Routing and Hierarchical Supervision* by Zhuangfei Gao. The method was inspired by Lee et al.'s *Domain Generalization Using Large Pretrained Models With Mixture-of-Adapters* (WACV 2025). The experiments compare a single rank-8 LoRA adapter with a cosine top-2 mixture of four rank-8 LoRA experts, each trained with ordinary or hierarchical cross-entropy (CE). [Lee et al. paper](https://arxiv.org/abs/2310.11031)
 
 ## 1. Install the required Python packages
 
@@ -82,6 +83,8 @@ For a one-batch check on Art, run the following.
 ```
 
 ## 4. Train new adapters
+
+**Allow roughly 25–30 hours on one NVIDIA RTX 5080 for the full training run across all four methods and four held-out domains. This estimate is based on recorded run timings and varies with data loading and validation.**
 
 Train all four conditions across the four held-out domains. Choose a fresh output directory for each run.
 

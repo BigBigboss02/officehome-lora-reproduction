@@ -173,10 +173,9 @@ def train_domain_metaclass(settings: dict, run_dir: Path, target: int, resume_ch
     seed_everything(settings["seed"])
     data = _data(settings, target)
     split_metadata = data.split_metadata()
-    from .run_officehome_frozen_head_submission import ARCHIVE_SPLITS, read_json
+    from .run_officehome_frozen_head_submission import verify_split
 
-    if split_metadata != read_json(ARCHIVE_SPLITS / f"TE{target}.json"):
-        raise ValueError("OfficeHome split differs from the paper's recorded fold")
+    verify_split(split_metadata, target, allow_subset=settings["debug"])
     meta_ids = torch.tensor(build_meta_class_ids(data.class_names, settings["meta_classes"]),
                             dtype=torch.long, device=device)
     recovery = Path(resume_checkpoint) if resume_checkpoint else run_dir / "latest.pth"
