@@ -1,11 +1,10 @@
 """Evaluate selected cosine top-2 checkpoints on their held-out OfficeHome folds."""
 
-from functools import partial
 from pathlib import Path
 
 import torch
 
-from .experiment import _data, evaluate_model
+from .experiment import TRAIN_STEPS, _data, environment_metadata, evaluate_model
 from .model import resolve_base_checkpoint
 from .officehome_submission_models import build_model, head_sha256
 from .officehome_submission_reports import COSINE_RANK8_ARMS
@@ -16,7 +15,7 @@ from .run_officehome_frozen_head_submission import (
 
 
 def evaluate_frozen(results_dir, data_dir, base_model_dir, device, targets=(0, 1, 2, 3),
-                    num_workers=0, max_eval_batches=None, *, preview=None):
+                    num_workers=0, max_eval_batches=None):
     """Use local resources and verify the original split, backbone, readout and adapter identities."""
     directory = Path(results_dir)
     backbone = resolve_base_checkpoint(base_model_dir)
@@ -30,7 +29,6 @@ def evaluate_frozen(results_dir, data_dir, base_model_dir, device, targets=(0, 1
     head_file = directory / "frozen_head.pth"
     if not head_file.is_file():
         raise FileNotFoundError(head_file)
-    rows = []
     for target in targets:
         for method in COSINE_RANK8_ARMS:
             receipt = receipts[method, target]
@@ -55,11 +53,16 @@ def evaluate_frozen(results_dir, data_dir, base_model_dir, device, targets=(0, 1
             metrics = evaluate_model(
                 model.to(device), data.test, device, len(data.class_names),
                 batch_size=settings["eval_batch_size"], num_workers=num_workers,
-                max_batches=max_eval_batches, progress_desc=f"{method} {identity['domain']}",
-                preview=partial(preview, method, identity["domain"], data.class_names) if preview is not None else None,
+                max_batches=max_eval_batches, routing=True, progress_desc=f"{method} {identity['domain']}",
             )
-            rows.append({"method": method, "target": target, "domain": identity["domain"],
-                         **{key: metrics[key] for key in ("accuracy", "cross_entropy", "num_examples",
-                                                          "dataset_size", "partial_evaluation")}})
+            yield {
+                "method": method, **metrics, "checkpoint": str(checkpoint.resolve()), "configuration": "C",
+                "dataset": settings["dataset"], "architecture": model.architecture, "seed": settings["seed"],
+                "trainable_parameters": sum(parameter.numel() for parameter in model.parameters()
+                                            if parameter.requires_grad),
+                "target": target, "domain": identity["domain"], "class_names": list(data.class_names),
+                "split": "test", "checkpoint_updates": selected["selected_step"], "debug": settings["smoke"],
+                "short_run": settings["steps"] < TRAIN_STEPS, "planned_training_updates": settings["steps"],
+                "environment": environment_metadata(device.type),
+            }
             del model
-    return rows

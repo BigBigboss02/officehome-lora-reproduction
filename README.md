@@ -27,39 +27,58 @@ This repository reproduces *Revisiting Mixture-of-LoRA Adapters for Domain Gener
 
 ## 1. Install the required Python packages
 
-Install Python 3.11 and run the commands below from the repository root in the same PowerShell session. The recorded experiments used Python 3.11.7, PyTorch 2.7.1 with CUDA 12.8, timm 0.8.19.dev0, and an NVIDIA RTX 5080 on Windows.
+Open the repository folder in VS Code, then select **Terminal → New Terminal** and use a PowerShell terminal. Run the commands from the repository root, where `train.py`, `test.py`, and `requirements.txt` are located. The recorded experiments used Python 3.11.7, PyTorch 2.7.1 with CUDA 12.8, timm 0.8.19.dev0, and an NVIDIA RTX 5080 on Windows.
+
+With Python 3.11 installed, create the environment and install the packages.
 
 ```powershell
 py -3.11 -m venv support/.venv
-$py = '.\support\.venv\Scripts\python.exe'
-& $py -m pip install -r requirements.txt
+.\support\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
+
+If `py -3.11` cannot find your installation, use the full path to your Python 3.11 executable in the first command, for example `& 'C:\path\to\Python311\python.exe' -m venv support/.venv`. To reuse an existing Python 3.11 environment, use its `python.exe` path in the install, test, and train commands.
 
 ## 2. Prepare the dataset and base model
 
 1. Download Office-Home and extract it into `datasets/OfficeHomeDataset_10072016/`. That directory should directly contain `Art/`, `Clipart/`, `Product/`, and `Real_World/`. Preserve the original class directories and image names. [Office-Home download](https://www.hemanthdv.org/officeHomeDataset.html#download)
-2. Download the pinned OpenCLIP weights to `base_models/open_clip_pytorch_model.bin` and verify their SHA-256. An existing Hugging Face cache under `base_models/hub/` with the same weights also works. [Pinned OpenCLIP checkpoint](https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K/blob/7288da5a0d6f0b51c4a2b27c624837a9236d0112/open_clip_pytorch_model.bin)
+2. Use Git and Git LFS to save the pinned OpenCLIP checkpoint as `base_models\open_clip_pytorch_model.bin`. Run `git lfs version` to confirm Git LFS is installed, then paste the block below into the VS Code PowerShell terminal. If you already have the verified file at that path, continue to step 3. [Git LFS](https://git-lfs.com/) · [Pinned OpenCLIP checkpoint](https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K/blob/7288da5a0d6f0b51c4a2b27c624837a9236d0112/open_clip_pytorch_model.bin)
 
    ```powershell
-   curl.exe -fL --retry 3 "https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K/resolve/7288da5a0d6f0b51c4a2b27c624837a9236d0112/open_clip_pytorch_model.bin" -o .\base_models\open_clip_pytorch_model.bin
+   $modelSource = Join-Path ([IO.Path]::GetTempPath()) ('officehome-openclip-' + [guid]::NewGuid().ToString('N'))
+   git clone --no-checkout https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K $modelSource
+   if ($LASTEXITCODE -ne 0) { throw 'OpenCLIP repository clone failed' }
+
+   git -C $modelSource lfs install --local --skip-repo
+   if ($LASTEXITCODE -ne 0) { throw 'Git LFS setup failed' }
+   git -C $modelSource checkout 7288da5a0d6f0b51c4a2b27c624837a9236d0112 -- .gitattributes open_clip_pytorch_model.bin
    if ($LASTEXITCODE -ne 0) { throw 'OpenCLIP checkpoint download failed' }
-   if ((Get-FileHash .\base_models\open_clip_pytorch_model.bin -Algorithm SHA256).Hash -ne '1f16b1274ca25493b1f36225efe81d05f66a3f33c487acd1a07c5ba87920de6f') { throw 'OpenCLIP checkpoint SHA-256 mismatch' }
+
+   $downloadedModel = Join-Path $modelSource 'open_clip_pytorch_model.bin'
+   $expectedHash = '1f16b1274ca25493b1f36225efe81d05f66a3f33c487acd1a07c5ba87920de6f'
+   if ((Get-FileHash -LiteralPath $downloadedModel -Algorithm SHA256).Hash -ne $expectedHash) { throw 'OpenCLIP checkpoint SHA-256 mismatch' }
+   Move-Item -LiteralPath $downloadedModel -Destination .\base_models\open_clip_pytorch_model.bin -ErrorAction Stop
    ```
+
+   Git downloads the model file from the specified revision into a temporary folder. The last command moves the verified file into `base_models\`.
 
 Both scripts accept `--data-dir` and `--base-model-dir` if you keep these inputs elsewhere.
 
 ## 3. Test the pretrained adapters
 
+My 16 trained adapter checkpoints are saved in [`results/`](results/), and the results of my full test run are saved in [`evaluation/`](evaluation/).
+
+The command below recomputes all four methods and overwrites matching reports in `evaluation/`. To verify from scratch, delete the saved reports first. To keep a separate run, add `--output-dir evaluation/reviewer-run`.
+
 ```powershell
-& $py test.py all --device cuda
+.\support\.venv\Scripts\python.exe test.py all --device cuda --base-model-dir .\base_models\open_clip_pytorch_model.bin
 ```
 
-This evaluates all 16 included checkpoints. It writes per-fold and mean metrics to `evaluation/summary.json` and opens `evaluation/predictions.html` with sample test images, true labels, and predictions. Replace `all` with `single-frozen` or `cosine` to evaluate one adapter family. Add `--no-visualization` for a metrics-only run.
+See [summary.json](evaluation/summary.json) for the metrics and [summary.png](evaluation/summary.png) for the accuracy chart. Use `single-frozen` or `cosine` in place of `all` for one adapter family.
 
-For a quick check, evaluate one batch from the Art fold for each of the four conditions.
+For a one-batch check on Art, run the following.
 
 ```powershell
-& $py test.py all --device cuda --fold 0 --max-eval-batches 1 --no-visualization --output-dir evaluation/quick
+.\support\.venv\Scripts\python.exe test.py all --device cuda --base-model-dir .\base_models\open_clip_pytorch_model.bin --fold 0 --max-eval-batches 1 --no-visualization --output-dir evaluation/quick
 ```
 
 ## 4. Train new adapters
@@ -67,16 +86,16 @@ For a quick check, evaluate one batch from the Art fold for each of the four con
 Train all four conditions across the four held-out domains. Choose a fresh output directory for each run.
 
 ```powershell
-& $py train.py all --device cuda --output-dir runs/paper
+.\support\.venv\Scripts\python.exe train.py all --device cuda --output-dir runs/paper
 ```
 
 Test the checkpoints produced by that run.
 
 ```powershell
-& $py test.py all --device cuda --results-dir runs/paper --output-dir evaluation/retrained
+.\support\.venv\Scripts\python.exe test.py all --device cuda --results-dir runs/paper --output-dir evaluation/retrained
 ```
 
-For a short training check on Art, run `& $py train.py all --quick --device cuda`.
+For a short training check on Art, run `.\support\.venv\Scripts\python.exe train.py all --quick --device cuda`.
 
 Full training runs 5,001 updates per fold with Adam at a learning rate of 0.00005 and 32 images per source domain per update. Hierarchical CE assigns 20% of the target mass to the other labels in the true class's functional group. Both cosine top-2 conditions add a balancing loss at weight 0.01. Exact retraining can vary with the runtime and hardware.
 

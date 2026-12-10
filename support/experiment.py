@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-from functools import partial
 import json
 from pathlib import Path
 import platform
@@ -105,13 +104,8 @@ def evaluate_model(
     max_batches: int | None = None,
     routing: bool = False,
     progress_desc: str | None = None,
-    *,
-    preview=None,
 ) -> dict:
-    """Evaluate in class order with true labels on confusion matrix rows.
-
-    An optional preview receives the first batch's images, labels, and predictions.
-    """
+    """Evaluate in class order with true labels on confusion matrix rows."""
     was_training = model.training
     model.eval()
     model.reset_routing_stats(enabled=routing)
@@ -128,7 +122,6 @@ def evaluate_model(
     for index, (images, labels) in enumerate(batches):
         if max_batches is not None and index >= max_batches:
             break
-        sample = (images, labels) if preview is not None and index == 0 else None
         images = images.to(device, non_blocking=True)
         labels = labels.to(device, non_blocking=True)
         logits = model(images)
@@ -137,8 +130,6 @@ def evaluate_model(
         bins = labels * num_classes + predicted
         confusion += torch.bincount(bins.cpu(), minlength=num_classes**2).reshape(num_classes, num_classes)
         count += labels.numel()
-        if sample is not None:
-            preview(*sample, predicted)
     if count == 0:
         raise ValueError("Cannot evaluate an empty dataset.")
     result = {
@@ -239,7 +230,7 @@ def summarize(reports: list[dict], settings: dict) -> dict:
 
 
 def evaluate_checkpoint(args: argparse.Namespace, *, expected_settings: dict | None = None,
-                        expected_target: int | None = None, preview=None) -> dict:
+                        expected_target: int | None = None) -> dict:
     checkpoint_path = args.checkpoint.expanduser().resolve(strict=True)
     saved = load_checkpoint(checkpoint_path)
     if expected_settings is not None and saved["settings"] != expected_settings:
@@ -266,7 +257,6 @@ def evaluate_checkpoint(args: argparse.Namespace, *, expected_settings: dict | N
         batch_size=args.eval_batch_size, num_workers=args.num_workers,
         max_batches=args.max_eval_batches, routing=True,
         progress_desc=f"Test {settings['configuration']} TE{saved['target']} {domain}",
-        preview=partial(preview, domain, data.class_names) if preview is not None else None,
     )
     report.update({
         "checkpoint": str(checkpoint_path), "configuration": settings["configuration"],
@@ -281,7 +271,4 @@ def evaluate_checkpoint(args: argparse.Namespace, *, expected_settings: dict | N
         "planned_training_updates": settings["steps"],
         "environment": environment_metadata(args.device),
     })
-    output = args.output or checkpoint_path.with_name("evaluation_test.json")
-    save_json(output, report)
-    print(f"Accuracy={report['accuracy']:.4f}; CE={report['cross_entropy']:.4f}; report={output}")
     return report

@@ -1,2 +1,10 @@
 /*
 !/.gitignore
+!/summary.json
+!/summary.png
+!/single_frozen_ce/
+!/single_frozen_hierarchy/
+!/cosine_top2_ce/
+!/cosine_top2_hierarchy/
+/*/*
+!/*/TE[0-3].json

@@ -1,0 +1,178 @@
+{
+  "seed": 42,
+  "four_full_domains": true,
+  "folds": [
+    {
+      "method": "single_frozen_ce",
+      "target": 0,
+      "domain": "Art",
+      "accuracy": 0.884140061791967,
+      "cross_entropy": 0.39841702890445224,
+      "num_examples": 1942,
+      "dataset_size": 1942,
+      "partial_evaluation": false
+    },
+    {
+      "method": "single_frozen_ce",
+      "target": 1,
+      "domain": "Clipart",
+      "accuracy": 0.8402061855670103,
+      "cross_entropy": 0.6742152222789577,
+      "num_examples": 3492,
+      "dataset_size": 3492,
+      "partial_evaluation": false
+    },
+    {
+      "method": "single_frozen_ce",
+      "target": 2,
+      "domain": "Product",
+      "accuracy": 0.9586148648648649,
+      "cross_entropy": 0.1487424052781887,
+      "num_examples": 3552,
+      "dataset_size": 3552,
+      "partial_evaluation": false
+    },
+    {
+      "method": "single_frozen_ce",
+      "target": 3,
+      "domain": "Real_World",
+      "accuracy": 0.9386115892139989,
+      "cross_entropy": 0.21274285498051143,
+      "num_examples": 3486,
+      "dataset_size": 3486,
+      "partial_evaluation": false
+    },
+    {
+      "method": "single_frozen_hierarchy",
+      "target": 0,
+      "domain": "Art",
+      "accuracy": 0.872811534500515,
+      "cross_entropy": 0.7015098111145773,
+      "num_examples": 1942,
+      "dataset_size": 1942,
+      "partial_evaluation": false
+    },
+    {
+      "method": "single_frozen_hierarchy",
+      "target": 1,
+      "domain": "Clipart",
+      "accuracy": 0.8256013745704467,
+      "cross_entropy": 0.867409665150331,
+      "num_examples": 3492,
+      "dataset_size": 3492,
+      "partial_evaluation": false
+    },
+    {
+      "method": "single_frozen_hierarchy",
+      "target": 2,
+      "domain": "Product",
+      "accuracy": 0.9476351351351351,
+      "cross_entropy": 0.39013661994590415,
+      "num_examples": 3552,
+      "dataset_size": 3552,
+      "partial_evaluation": false
+    },
+    {
+      "method": "single_frozen_hierarchy",
+      "target": 3,
+      "domain": "Real_World",
+      "accuracy": 0.9343086632243259,
+      "cross_entropy": 0.45369058194272627,
+      "num_examples": 3486,
+      "dataset_size": 3486,
+      "partial_evaluation": false
+    },
+    {
+      "method": "cosine_top2_ce",
+      "target": 0,
+      "domain": "Art",
+      "accuracy": 0.892378990731205,
+      "cross_entropy": 0.41016691395232163,
+      "num_examples": 1942,
+      "dataset_size": 1942,
+      "partial_evaluation": false
+    },
+    {
+      "method": "cosine_top2_hierarchy",
+      "target": 0,
+      "domain": "Art",
+      "accuracy": 0.8717816683831102,
+      "cross_entropy": 0.6828874967125246,
+      "num_examples": 1942,
+      "dataset_size": 1942,
+      "partial_evaluation": false
+    },
+    {
+      "method": "cosine_top2_ce",
+      "target": 1,
+      "domain": "Clipart",
+      "accuracy": 0.831901489117984,
+      "cross_entropy": 0.7019464682877269,
+      "num_examples": 3492,
+      "dataset_size": 3492,
+      "partial_evaluation": false
+    },
+    {
+      "method": "cosine_top2_hierarchy",
+      "target": 1,
+      "domain": "Clipart",
+      "accuracy": 0.8321878579610539,
+      "cross_entropy": 0.8872828833152885,
+      "num_examples": 3492,
+      "dataset_size": 3492,
+      "partial_evaluation": false
+    },
+    {
+      "method": "cosine_top2_ce",
+      "target": 2,
+      "domain": "Product",
+      "accuracy": 0.9600225225225225,
+      "cross_entropy": 0.15455559782079747,
+      "num_examples": 3552,
+      "dataset_size": 3552,
+      "partial_evaluation": false
+    },
+    {
+      "method": "cosine_top2_hierarchy",
+      "target": 2,
+      "domain": "Product",
+      "accuracy": 0.9462274774774775,
+      "cross_entropy": 0.3908391675433597,
+      "num_examples": 3552,
+      "dataset_size": 3552,
+      "partial_evaluation": false
+    },
+    {
+      "method": "cosine_top2_ce",
+      "target": 3,
+      "domain": "Real_World",
+      "accuracy": 0.9386115892139989,
+      "cross_entropy": 0.21632341441243666,
+      "num_examples": 3486,
+      "dataset_size": 3486,
+      "partial_evaluation": false
+    },
+    {
+      "method": "cosine_top2_hierarchy",
+      "target": 3,
+      "domain": "Real_World",
+      "accuracy": 0.9311531841652324,
+      "cross_entropy": 0.4481621740607099,
+      "num_examples": 3486,
+      "dataset_size": 3486,
+      "partial_evaluation": false
+    }
+  ],
+  "mean_accuracy_percent": {
+    "single_frozen_ce": 90.53931753594603,
+    "single_frozen_hierarchy": 89.50891768576057,
+    "cosine_top2_ce": 90.57286478964276,
+    "cosine_top2_hierarchy": 89.53375469967185
+  },
+  "mean_cross_entropy": {
+    "single_frozen_ce": 0.3585293778605275,
+    "single_frozen_hierarchy": 0.6031866695383847,
+    "cosine_top2_ce": 0.37074809861832064,
+    "cosine_top2_hierarchy": 0.6022929304079707
+  }
+}
